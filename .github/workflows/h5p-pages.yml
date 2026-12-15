@@ -1,1 +1,88 @@
-
+name: H5P und Unterrichtsseite veröffentlichen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/configure-pages@v5
+      - name: Website kopieren und H5P-Player installieren
+        shell: bash
+        run: |
+          set -euo pipefail
+          SITE="$RUNNER_TEMP/unterricht-site"
+          DEPS="$RUNNER_TEMP/h5p-deps"
+          mkdir -p "$SITE" "$DEPS"
+          git archive HEAD | tar -x -C "$SITE"
+          rm -rf "$SITE/.github"
+          npm install --prefix "$DEPS" --ignore-scripts --no-audit --no-fund \
+            @missing-elements/h5p-offline-player@2.1.0 \
+            @missing-elements/h5p-runtime@1.1.0 \
+            @missing-elements/h5p-libraries@1.2.0
+          P="$DEPS/node_modules/@missing-elements"
+          mkdir -p "$SITE/h5p-player/frame-assets" "$SITE/h5p-libraries"
+          cp -a "$P/h5p-offline-player/dist/." "$SITE/h5p-player/"
+          cp -a "$P/h5p-runtime/dist/." "$SITE/h5p-player/frame-assets/"
+          cp -a "$P/h5p-libraries/parts/." "$SITE/h5p-libraries/"
+          cp "$P/h5p-libraries/libraries.txt" "$SITE/h5p-libraries/"
+          for f in LICENSE LICENSE.txt NOTICE.md; do
+            if [ -f "$P/h5p-offline-player/$f" ]; then cp "$P/h5p-offline-player/$f" "$SITE/h5p-player/"; fi
+          done
+          test -s "$SITE/h5p-player/h5p-player.js"
+          test -s "$SITE/h5p-player/h5p-sw.js"
+          test -s "$SITE/h5p-libraries/index.json"
+          touch "$SITE/.nojekyll"
+          export SITE
+          python3 - <<'PY'
+          import os, json, zipfile
+          from pathlib import Path
+          from urllib.parse import quote
+          site = Path(os.environ['SITE'])
+          entries = []
+          for p in sorted(site.rglob('*')):
+              if not p.is_file() or p.suffix.lower() != '.h5p':
+                  continue
+              rel = p.relative_to(site)
+              if rel.parts[0] in ('h5p-player', 'h5p-libraries'):
+                  continue
+              try:
+                  with zipfile.ZipFile(p) as z:
+                      if z.getinfo('h5p.json').file_size > 1048576:
+                          continue
+                      meta = json.loads(z.read('h5p.json'))
+                      z.getinfo('content/content.json')
+                  title = meta.get('title') or p.stem
+              except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+                  print(f'Warnung: Kein gültiges H5P-Paket: {rel}')
+                  continue
+              entries.append({'path': quote(rel.as_posix(), safe='/'), 'title': str(title)})
+          (site/'h5p-katalog.json').write_text(json.dumps(entries, ensure_ascii=False, indent=2), encoding='utf-8')
+          print(f'{len(entries)} H5P-Dateien im Katalog')
+          PY
+          du -sh "$SITE"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/unterricht-site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v4
