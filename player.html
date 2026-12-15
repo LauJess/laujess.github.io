@@ -1,11 +1,98 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LAJedu · Aufgabe</title>
-<style>body{margin:0 auto;max-width:1180px;font:16px system-ui;color:#162c40}header{padding:14px}a{color:#245ac6;text-decoration:none;font-weight:bold}p{padding:1em}</style></head>
+<style>
+*{box-sizing:border-box}
+html{background:#f3f6fb;color:#17324b;font:16px/1.5 system-ui,sans-serif}
+body{margin:0 auto;width:min(100%,1080px);padding:clamp(10px,3vw,34px);padding-bottom:max(32px,env(safe-area-inset-bottom))}
+header{text-align:center;padding:0 6px clamp(14px,2.4vw,25px)}
+header a{font-size:21px;letter-spacing:-.7px;font-weight:800;text-decoration:none;color:#214fba}
+#mount{background:white;border-radius:18px;padding:clamp(4px,1.8vw,22px);box-shadow:0 5px 25px #1e42700a;border:1px solid #dfe6f2}
+h5p-player{display:block;width:100%;min-width:0}
+p,footer{text-align:center}
+footer a{display:inline-block;background:#2258bf;color:white;text-decoration:none;border-radius:13px;padding:13px 38px;font-weight:700}
+footer{padding-top:16px}a:focus-visible{outline:3px solid #217dbb;outline-offset:3px}
+@media(max-width:500px){body{padding:10px 8px 26px}#mount{padding:5px;border-radius:12px}}
+</style></head>
 <body><header><a href="./">‹ LAJedu</a></header><p role="status">Aufgabe wird geladen …</p>
-<div id="mount"></div>
+<div id="mount"></div><footer hidden><a href="./">Beenden</a></footer>
 <script type="module">
 const params=new URLSearchParams(location.search), code=params.get('code'), msg=document.querySelector('[role=status]')
+function bildaufgabe(p){
+ const unit=p.shadowRoot?.querySelector('iframe')?.contentWindow?.H5P?.instances?.[0]
+ if(!unit?.getMaxScore)throw Error('Bildaufgabe nicht erkannt')
+ const end=document.querySelector('footer')
+ function sync(){
+  const complete=unit.getMaxScore()>0 && unit.getScore()===unit.getMaxScore()
+  if(end.hidden && complete){
+   end.hidden=false
+   if(end.getBoundingClientRect().bottom>innerHeight)end.scrollIntoView({block:'end',behavior:'smooth'})
+  }else if(!complete)end.hidden=true
+ }
+ unit.on('xAPI',()=>setTimeout(sync,80))
+ setInterval(sync,500)
+ sync()
+}
+function lernweg(p){
+ const doc=p.shadowRoot?.querySelector('iframe')?.contentDocument
+ const set=doc?.defaultView?.H5P?.instances?.[0]
+ if(!set?.getQuestions || !doc.querySelector('.qs-footer'))throw Error('Fragenset nicht erkannt')
+ const done=new WeakSet(), wired=new WeakSet()
+ const note=document.createElement('span')
+ note.setAttribute('role','status')
+ note.style.cssText='display:block;font-size:15px;margin-top:8px;color:#29486b'
+ document.querySelector('header').append(note)
+ const full=q=>q && done.has(q) && q.getMaxScore()>0 && q.getScore()===q.getMaxScore()
+ function watch(){
+  const qs=set.getQuestions()
+  for(const q of qs)if(!wired.has(q)){
+   wired.add(q)
+   q.on('xAPI',ev=>{
+    if(ev.getVerb()==='answered'||ev.getVerb()==='completed'){
+     const s=ev.data.statement.result?.score
+     if(s && s.raw===s.max && s.max>0)done.add(q)
+     else done.delete(q)
+     queueMicrotask(update)
+    }
+   })
+  }
+ }
+ function update(){
+  watch()
+  const sections=[...doc.querySelectorAll('.question-container')]
+  const i=sections.findIndex(e=>e.getClientRects().length)
+  const qs=set.getQuestions(),q=qs[i]
+  if(!q){note.textContent='';return}
+  const current=sections[i]
+  if(current.querySelector('.h5p-theme-check')?.getClientRects().length)done.delete(q)
+  const ok=full(q)
+  const last=i===qs.length-1
+  const allowed=ok && (!last||qs.every(full))
+  for(const btn of doc.querySelectorAll('.qs-footer .h5p-theme-next,.qs-footer .h5p-theme-show-results,.question-container .h5p-theme-show-solutions')){
+   const hide=btn.classList.contains('h5p-theme-show-solutions')||!allowed
+   if(hide)btn.style.setProperty('visibility','hidden','important')
+   else btn.style.removeProperty('visibility')
+   btn.inert=hide
+  }
+  const hint=allowed?(last?'Alles richtig! Du kannst jetzt die Auswertung öffnen.':'Richtig! Lies die Rückmeldung und gehe dann weiter.'):
+    (current.querySelector('.h5p-theme-retry')?.getClientRects().length?'Noch nicht ganz. Wähle „Wiederholen“ und versuche es erneut.':'Löse die Aufgabe vollständig und wähle „Überprüfen“.')
+  if(note.textContent!==hint)note.textContent=hint
+ }
+ doc.addEventListener('click',e=>{
+  if(e.target.closest('.question-container .h5p-theme-retry')) {
+   const i=[...doc.querySelectorAll('.question-container')].indexOf(e.target.closest('.question-container'))
+   done.delete(set.getQuestions()[i])
+  }
+  const b=e.target.closest('.qs-footer .h5p-theme-next,.qs-footer .h5p-theme-show-results,.question-container .h5p-theme-show-solutions')
+  if(b){update();if(b.inert){e.preventDefault();e.stopImmediatePropagation()}}
+  setTimeout(update,40)
+ },true)
+ const obs=new MutationObserver(()=>update())
+ obs.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']})
+ update()
+ setInterval(update,450)
+}
+
 async function run(){
  if(!code&&!params.get('src')){location.replace('./');return}
  if(!window.isSecureContext||!('serviceWorker' in navigator))throw Error('Bitte öffne LAJedu über HTTPS in einem aktuellen Browser.')
@@ -23,7 +110,15 @@ async function run(){
   p.setAttribute('trusted','')
   p.setAttribute('refresh-libraries','off')
  }
- p.addEventListener('ready',()=>{msg.hidden=true;document.title=p.metadata?.title||document.title})
+ p.addEventListener('ready',()=>{
+  msg.hidden=true;document.title=p.metadata?.title||document.title
+  if(/^aufgaben\/klima-0000(03|09|10)\.h5p$/.test(decodeURIComponent(path))){
+   try{bildaufgabe(p)}catch(e){msg.textContent='Abschluss nicht verfügbar. Über LAJedu kommst du zurück.';msg.hidden=false}
+  }
+  if(/^aufgaben\/klima-0000(01|02|04|05|06|07|08|11)\.h5p$/.test(decodeURIComponent(path))){
+   try{lernweg(p)}catch(e){p.hidden=true;msg.textContent='Das Fragenset konnte nicht vorbereitet werden. Bitte lade die Seite neu.';msg.hidden=false}
+  }
+ })
  p.addEventListener('error',e=>{msg.hidden=false;msg.textContent='Die Aufgabe konnte nicht geladen werden. '+(e.detail?.message||'Bitte informiere deine Lehrkraft.')})
  document.querySelector('#mount').append(p)
  p.src=new URL(path,location.href).href
