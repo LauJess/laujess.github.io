@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '30 4 5 * *'
 permissions:
   contents: read
   pages: write
@@ -29,10 +31,11 @@ jobs:
           git archive HEAD | tar -x -C "$SITE"
           rm -rf "$SITE/.github"
           npm install --prefix "$DEPS" --ignore-scripts --no-audit --no-fund \
-            @missing-elements/h5p-offline-player@2.1.0 \
-            @missing-elements/h5p-runtime@1.1.0 \
-            @missing-elements/h5p-libraries@1.2.0
+            @missing-elements/h5p-offline-player@2 \
+            @missing-elements/h5p-runtime@1 \
+            @missing-elements/h5p-libraries@1
           P="$DEPS/node_modules/@missing-elements"
+          rm -rf "$SITE/h5p-player" "$SITE/h5p-libraries"
           mkdir -p "$SITE/h5p-player/frame-assets" "$SITE/h5p-libraries"
           cp -a "$P/h5p-offline-player/dist/." "$SITE/h5p-player/"
           cp -a "$P/h5p-runtime/dist/." "$SITE/h5p-player/frame-assets/"
@@ -41,6 +44,14 @@ jobs:
           for f in LICENSE LICENSE.txt NOTICE.md; do
             if [ -f "$P/h5p-offline-player/$f" ]; then cp "$P/h5p-offline-player/$f" "$SITE/h5p-player/"; fi
           done
+          # Die Versionsangaben und Lizenzhinweise der ausgelieferten Pakete erhalten.
+          for pkg in h5p-offline-player h5p-runtime h5p-libraries; do
+            mkdir -p "$SITE/h5p-player/notices/$pkg"
+            for f in LICENSE LICENSE.txt NOTICE.md README.md package.json; do
+              if [ -f "$P/$pkg/$f" ]; then cp "$P/$pkg/$f" "$SITE/h5p-player/notices/$pkg/"; fi
+            done
+          done
+          npm list --prefix "$DEPS" --depth=0
           test -s "$SITE/h5p-player/h5p-player.js"
           test -s "$SITE/h5p-player/h5p-sw.js"
           test -s "$SITE/h5p-libraries/index.json"
