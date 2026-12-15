@@ -1,0 +1,91 @@
+
+    
+  
+name: LAJedu auf GitHub Pages veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/configure-pages@v5
+      - name: Portal und H5P bereitstellen
+        shell: bash
+        run: |
+          set -euo pipefail
+          SITE="$RUNNER_TEMP/unterricht-site"
+          DEPS="$RUNNER_TEMP/h5p-deps"
+          mkdir -p "$SITE" "$DEPS"
+          for file in index.html player.html portal.css quizcodes.json; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error::$file fehlt im Hauptverzeichnis von main. Bitte das entpackte Portal dort hochladen."
+              exit 1
+            fi
+            cp "$file" "$SITE/"
+          done
+          mkdir -p "$SITE/aufgaben"
+          if [[ -d aufgaben ]]; then
+            find aufgaben -type f -iname '*.h5p' -exec cp --parents -t "$SITE" -- {} +
+          fi
+          if [[ -f demo-h5p.html ]]; then cp demo-h5p.html "$SITE/"; fi
+          python3 - <<'PY'
+          import json, pathlib
+          for code, path in json.loads(pathlib.Path("quizcodes.json").read_text()).items():
+              if not pathlib.Path(path).is_file():
+                  print(f"::warning::Für Lerncode {code} fehlt {path}. Die Startseite wird trotzdem veröffentlicht.")
+          PY
+          npm install --prefix "$DEPS" --ignore-scripts --no-audit --no-fund \
+            @missing-elements/h5p-offline-player@2.1.0 \
+            @missing-elements/h5p-runtime@1.1.0 \
+            @missing-elements/h5p-libraries@1.2.0
+          P="$DEPS/node_modules/@missing-elements"
+          mkdir -p "$SITE/h5p-player/frame-assets" "$SITE/h5p-libraries"
+          cp -a "$P/h5p-offline-player/dist/." "$SITE/h5p-player/"
+          cp -a "$P/h5p-runtime/dist/." "$SITE/h5p-player/frame-assets/"
+          cp -a "$P/h5p-libraries/parts/." "$SITE/h5p-libraries/"
+          for pkg in h5p-offline-player h5p-runtime h5p-libraries; do
+            mkdir -p "$SITE/h5p-player/notices/$pkg"
+            for f in LICENSE LICENSE.txt NOTICE.md README.md package.json; do
+              if [[ -f "$P/$pkg/$f" ]]; then cp "$P/$pkg/$f" "$SITE/h5p-player/notices/$pkg/"; fi
+            done
+          done
+          test -s "$SITE/h5p-player/h5p-player.js"
+          test -s "$SITE/h5p-player/h5p-sw.js"
+          test -s "$SITE/h5p-player/frame-assets/frame.bundle.js"
+          test -s "$SITE/h5p-libraries/index.json"
+          touch "$SITE/.nojekyll"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/unterricht-site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@v4
+
