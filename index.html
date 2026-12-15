@@ -1,14 +1,17 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LAJedu · Dein Lerncode</title><link rel="stylesheet" href="portal.css"></head>
-<body><header><a href="https://github.com/LauJess/laujess.github.io/edit/main/quizcodes.json" rel="noreferrer">Admin</a></header>
-<main><a href="./" class="logo"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="16" fill="#255bc5"/><path d="M26 21Q21 16 14 19V35Q20 32 26 37Q32 32 38 35V19Q31 16 26 21V37M31 14L34 11L37 14" stroke="white" fill="none" stroke-width="2.2" stroke-linejoin="round"/></svg>LAJ<span>edu</span></a>
-<form class="card" action="player.html" method="get">
-<h1>Dein Lerncode</h1><label for="code">Quizcode eingeben</label>
-<input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" autocomplete="off" required title="Sechs Ziffern">
-<p role="alert" hidden></p><button>Los geht's  →</button></form>
-</main><footer><a href="#hinweise" id="open">Hinweise</a></footer>
-<dialog id="hinweise" aria-labelledby="info"><h2 id="info">Hinweise</h2><p>Die Übungen sind öffentlich. Ein Lerncode führt direkt zur Aufgabe. Die Auswertung erfolgt im Browser. LAJedu speichert keine Antworten oder Punkte auf einem Server.</p>
+<title>lajedu · Dein Lerncode</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230c80ed' d='M1 14 31 3 18 26 12 21 5 27 7 18Z'/%3E%3Cpath fill='%23062640' d='M7 18 31 3 12 20 13.5 21 5 27Z'/%3E%3C/svg%3E"><link rel="stylesheet" href="portal.css?v=lajedu-blau3"></head>
+<body class="home"><header><a class="admin" href="https://github.com/LauJess/laujess.github.io/edit/main/quizcodes.json" rel="noreferrer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 15v2"/></svg>Admin</a></header>
+<main><div class="word">
+<svg class="route" viewBox="0 0 560 158" fill="none" aria-hidden="true"><path d="M-25 144 C83 152 234 43 328 93 C411 139 300 181 291 104 C282 32 454 91 554 4" stroke="#548fd4" stroke-opacity=".62" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="7 10"/></svg>
+<a class="logo" aria-label="lajedu – Startseite" href="./"></a></div>
+<form class="card" action="player.html" method="get" novalidate>
+<h1>Dein Lerncode</h1><label for="code">Gib deinen sechsstelligen Code ein.</label>
+<div class="entry"><div class="digits" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required aria-describedby="error"></div>
+<p role="alert" id="error" hidden></p><button>Los geht’s<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></form>
+</main><footer><a class="info" href="#hinweise" id="open"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>Hinweise</a></footer>
+<dialog id="hinweise" aria-labelledby="info"><h2 id="info">Hinweise</h2><p>Die Übungen sind öffentlich. Ein Lerncode führt direkt zur Aufgabe. Die Auswertung erfolgt im Browser. lajedu speichert keine Antworten oder Punkte auf einem Server.</p>
 <p>Diese Seite wird über GitHub Pages bereitgestellt. Beim Aufruf verarbeitet GitHub Verbindungsdaten. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noreferrer">Datenschutzerklärung von GitHub</a></p>
 <form method="dialog"><button>Schließen</button></form></dialog>
 <script>
@@ -17,14 +20,44 @@ document.querySelector('#open').onclick=e=>{e.preventDefault();document.querySel
 input.form.onsubmit=async e=>{
  e.preventDefault()
  const code=input.value
+ if(!/^[0-9]{6}$/.test(code)){invalid('Bitte gib alle sechs Ziffern ein.');return}
  try{
   const response=await fetch('quizcodes.json',{cache:'no-cache'})
   if(!response.ok)throw Error()
   const entries=await response.json()
+  if(input.value!==code)return
   if(entries[code]){location.assign('player.html?code='+code);return}
   error.textContent='Diesen Lerncode gibt es nicht. Bitte überprüfe die sechs Ziffern.'
  }catch{error.textContent='Die Aufgaben sind gerade nicht erreichbar. Bitte versuche es erneut.'}
- error.hidden=false; input.select()
+ invalid(error.textContent)
 }
-input.oninput=()=>error.hidden=true
+const cells=[...document.querySelectorAll('.digits span')]
+function invalid(t){
+ error.textContent=t;error.hidden=false;input.setAttribute('aria-invalid','true')
+ input.parentElement.classList.add('invalid');input.focus();input.select();paint()
+}
+function paint(){
+ const start=input.selectionStart??input.value.length,end=input.selectionEnd??start
+ cells.forEach((box,i)=>{
+  box.textContent=input.value[i]||''
+  box.classList.toggle('active',start===end?i===Math.min(start,5):i>=start&&i<end)
+ })
+}
+function update(){
+ input.value=input.value.replace(/[^0-9]/g,'').slice(0,6)
+ input.removeAttribute('aria-invalid');input.parentElement.classList.remove('invalid');error.hidden=true;paint()
+}
+input.oninput=update
+input.onpaste=e=>{
+ const value=e.clipboardData.getData('text').replace(/[^0-9]/g,'')
+ if(value.length===6){e.preventDefault();input.value=value;update()}
+}
+input.onclick=e=>{
+ if(!e.detail)return
+ const i=cells.findIndex(c=>e.clientX<=c.getBoundingClientRect().right+3)
+ const pos=Math.min(i<0?6:i,input.value.length)
+ input.setSelectionRange(pos,Math.min(pos+1,input.value.length));paint()
+}
+for(const type of ['keyup','focus','select','selectionchange'])input.addEventListener(type,paint)
+window.addEventListener('pageshow',update);paint()
 </script></body></html>

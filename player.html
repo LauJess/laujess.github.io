@@ -1,20 +1,8 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LAJedu · Aufgabe</title>
-<style>
-*{box-sizing:border-box}
-html{background:#f3f6fb;color:#17324b;font:16px/1.5 system-ui,sans-serif}
-body{margin:0 auto;width:min(100%,1080px);padding:clamp(10px,3vw,34px);padding-bottom:max(32px,env(safe-area-inset-bottom))}
-header{text-align:center;padding:0 6px clamp(14px,2.4vw,25px)}
-header a{font-size:21px;letter-spacing:-.7px;font-weight:800;text-decoration:none;color:#214fba}
-#mount{background:white;border-radius:18px;padding:clamp(4px,1.8vw,22px);box-shadow:0 5px 25px #1e42700a;border:1px solid #dfe6f2}
-h5p-player{display:block;width:100%;min-width:0}
-p,footer{text-align:center}
-footer a{display:inline-block;background:#2258bf;color:white;text-decoration:none;border-radius:13px;padding:13px 38px;font-weight:700}
-footer{padding-top:16px}a:focus-visible{outline:3px solid #217dbb;outline-offset:3px}
-@media(max-width:500px){body{padding:10px 8px 26px}#mount{padding:5px;border-radius:12px}}
-</style></head>
-<body><header><a href="./">‹ LAJedu</a></header><p role="status">Aufgabe wird geladen …</p>
+<title>lajedu · Aufgabe</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230c80ed' d='M1 14 31 3 18 26 12 21 5 27 7 18Z'/%3E%3Cpath fill='%23062640' d='M7 18 31 3 12 20 13.5 21 5 27Z'/%3E%3C/svg%3E"><link rel="stylesheet" href="portal.css?v=lajedu-blau3"></head>
+<body class="lesson"><header><a class="back" aria-label="Zur Codeeingabe" href="./"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7 7-7-7 7-7"/></svg><span>Lerncode</span></a><a href="./" class="logo" aria-label="lajedu – Startseite"></a></header><p role="status">Aufgabe wird geladen …</p>
 <div id="mount"></div><footer hidden><a href="./">Beenden</a></footer>
 <script type="module">
 const params=new URLSearchParams(location.search), code=params.get('code'), msg=document.querySelector('[role=status]')
@@ -113,7 +101,7 @@ async function run(){
  p.addEventListener('ready',()=>{
   msg.hidden=true;document.title=p.metadata?.title||document.title
   if(/^aufgaben\/klima-0000(03|09|10)\.h5p$/.test(decodeURIComponent(path))){
-   try{bildaufgabe(p)}catch(e){msg.textContent='Abschluss nicht verfügbar. Über LAJedu kommst du zurück.';msg.hidden=false}
+   try{bildaufgabe(p)}catch(e){msg.textContent='Abschluss nicht verfügbar. Über lajedu kommst du zurück.';msg.hidden=false}
   }
   if(/^aufgaben\/klima-0000(01|02|04|05|06|07|08|11)\.h5p$/.test(decodeURIComponent(path))){
    try{lernweg(p)}catch(e){p.hidden=true;msg.textContent='Das Fragenset konnte nicht vorbereitet werden. Bitte lade die Seite neu.';msg.hidden=false}
