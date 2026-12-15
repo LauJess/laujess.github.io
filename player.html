@@ -18,8 +18,8 @@ async function run(){
  p.setAttribute('libraries','pack')
  p.setAttribute('pack-base',new URL('./h5p-libraries/',location.href).href)
  p.setAttribute('downgrade-libraries','off')
- // Nur die zwei festgelegten Pakete dürfen eigenen Code ausführen.
- if(['aufgaben/LAJedu-Entdeckerquiz.h5p','aufgaben/weltall-test-player.h5p'].includes(path)){
+ // Nur die festgelegten Pakete dürfen eigenen Code ausführen.
+ if(['aufgaben/klima-000001.h5p','aufgaben/klima-000002.h5p','aufgaben/klima-000003.h5p','aufgaben/klima-000004.h5p','aufgaben/klima-000005.h5p','aufgaben/klima-000006.h5p','aufgaben/klima-000007.h5p','aufgaben/klima-000008.h5p','aufgaben/klima-000009.h5p','aufgaben/klima-000010.h5p','aufgaben/klima-000011.h5p','aufgaben/LAJedu-Entdeckerquiz.h5p','aufgaben/weltall-test-player.h5p'].includes(path)){
   p.setAttribute('trusted','')
   p.setAttribute('refresh-libraries','off')
  }
