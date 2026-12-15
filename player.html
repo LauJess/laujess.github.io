@@ -1,34 +1,91 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>H5P-Player | Fachraum</title>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Übungen</title>
 <style>
-:root{font:16px/1.5 system-ui,sans-serif;color:#17333d;background:#f2f6f5}*{box-sizing:border-box}body{margin:0}header{background:#173e4b;color:white;padding:1rem max(1rem,calc((100% - 920px)/2));display:flex;align-items:center;justify-content:space-between;gap:1rem}header a{color:white;text-decoration:none}main{max-width:950px;margin:auto;padding:1.25rem}h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:.3rem 0}h2{font-size:1.1rem;margin:0 0 .7rem}.card{background:white;border:1px solid #d6e0df;border-radius:14px;padding:1.2rem;margin:1rem 0}p{margin:.5rem 0 1rem}.muted{color:#51666e;font-size:.92rem}label{display:block;font-weight:650;margin-bottom:.3rem}input,button{font:inherit}input[type=text]{min-width:0;flex:1;padding:.7rem;border:1px solid #8da3a8;border-radius:8px}button,.btn{border:0;border-radius:8px;background:#176454;color:white;padding:.7rem 1rem;cursor:pointer;text-decoration:none;font-weight:650;display:inline-block}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #efb54c;outline-offset:3px}.line{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.6rem}#list a{display:block;border:1px solid #d6e0df;border-radius:8px;padding:.8rem;color:#175b4d;text-decoration:none;font-weight:650;overflow-wrap:anywhere}#list a:hover{background:#edf7f3}#status{overflow-wrap:anywhere}#status.error{color:#a12727}h5p-player{display:block;width:100%;min-width:0}details{margin-top:1rem}summary{cursor:pointer;font-weight:650}footer{max-width:950px;margin:auto;padding:0 1.25rem 2rem} [hidden]{display:none!important}
-</style></head><body><header><a href="./"><strong>Fachraum</strong></a><span>H5P · Lernübungen</span></header><main>
-<h1>H5P-Player</h1><p class="muted">Originale H5P-Dateien direkt im Browser öffnen.</p>
-<section class="card" id="catalog"><h2>Veröffentlichte Aufgaben</h2><div id="list"></div><p id="empty" class="muted">Aufgabenliste wird geladen …</p></section>
-<section class="card" id="workspace"><div class="line" style="justify-content:space-between"><h2 id="title">Übung</h2><button id="copy" hidden>Aufgabenlink kopieren</button></div><p id="status" role="status" aria-live="polite">Player wird vorbereitet …</p><div id="mount"></div><a id="download" class="btn" hidden download>Originaldatei herunterladen</a></section>
-<section class="card"><h2>Weitere H5P-Datei öffnen</h2><form id="open"><label for="path">Dateipfad auf dieser Webseite</label><div class="line"><input id="path" type="text" placeholder="aufgaben/klimazonen.h5p" required><button>Öffnen</button></div></form><details><summary>Lokale H5P-Datei testen</summary><p class="muted">Die Datei wird nur auf diesem Gerät geöffnet, nicht veröffentlicht oder hochgeladen. Die Bibliotheken werden von dieser Webseite geladen. Nur die unveränderte bekannte Allgemeinwissen-Demo wird anhand ihres SHA-256-Prüfwerts freigegeben.</p><input id="file" type="file" accept=".h5p"></details></section>
-</main><footer class="muted">Keine zentrale Ergebnisspeicherung. Player: <a href="https://github.com/missing-elements/h5p-toolkit">h5p-toolkit (Open Source)</a>.</footer>
+:root{font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#26323d;background:white;color-scheme:light}*{box-sizing:border-box}body{margin:0} [hidden]{display:none!important}a,button,input{font:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1976c8;outline-offset:3px}#catalog{max-width:780px;margin:0 auto;padding:clamp(16px,5vw,40px)}h1{font-size:1.55rem;font-weight:650;margin:0 0 16px}#list{list-style:none;padding:0;margin:0 0 24px}#list li{border-bottom:1px solid #e3e7ec}#list li:first-child{border-top:1px solid #e3e7ec}#list a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 10px;text-decoration:none;color:#164e85;overflow-wrap:anywhere}#list a:hover{background:#f1f6fc}#list a span:last-child{flex:none;color:#718096}#drop{display:block;width:100%;border:1.5px dashed #a7b3bf;border-radius:8px;padding:26px 15px;background:#fafbfc;color:#35546d;text-align:center}#drop:hover,#drop.active{background:#eaf4ff;border-color:#1976c8}#drop small{display:block;color:#66737f;margin-top:3px}#catalog-message,#status{color:#536272;overflow-wrap:anywhere}#status{padding:12px 16px;margin:0;white-space:pre-wrap}#status.error{color:#a12727;background:#fff3f2}#viewer{width:100%;min-height:100vh}#mount{width:100%;min-width:0}h5p-player{display:block;width:100%;min-width:0}#local-back,#return-link,#retry-local{margin:10px 12px;color:#245b89;background:#fff;border:1px solid #c9d4df;border-radius:5px;padding:6px 12px;text-decoration:none;display:inline-block}#retry-local{font-size:.9rem}#local-back{font-size:.85rem}#catalog-message{margin:8px 0 20px;font-size:.95rem}body.dragging #drop{background:#eaf4ff;border-color:#1976c8}
+</style>
+</head>
+<body>
+<main id="catalog" hidden>
+  <h1>Übungen</h1>
+  <ul id="list"></ul>
+  <p id="catalog-message" role="status">Übungen werden geladen …</p>
+  <button id="drop" type="button">H5P-Datei öffnen<small>Hierher ziehen oder auswählen</small></button>
+  <input id="file" type="file" accept=".h5p,application/zip" hidden>
+</main>
+<main id="viewer" hidden>
+  <button id="local-back" type="button" hidden>← Übungen</button>
+  <p id="status" role="status" aria-live="polite">H5P wird geladen …</p>
+  <div id="mount"></div>
+  <a id="return-link" href="./player.html" hidden>← Übungen</a>
+  <button id="retry-local" hidden type="button">Eigene Datei mit Originalbibliotheken öffnen</button>
+</main>
 <script type="module">
-const $=id=>document.getElementById(id); const base=new URL('./',location.href); let player=null,current=null,ready=false,requestId=0;
-// Nur exakt diese von uns erstellte Demo darf ihren eigenen Code ausführen.
-const demoHash="c33076abc1547bea589fd24477763c931e3d15eb4138436ee83187aea75995e6";
-async function isKnownDemo(bytes){const digest=await crypto.subtle.digest("SHA-256",bytes);return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("")===demoHash;}
-const status=(text,error=false)=>{$('status').textContent=text;$('status').classList.toggle('error',error)};
-function packageURL(value){const url=new URL(value.trim(),base); if(url.origin!==location.origin||!url.pathname.startsWith(base.pathname)||!url.pathname.toLowerCase().endsWith('.h5p')||url.username||url.password||url.search||url.hash)throw new Error('Bitte eine .h5p-Datei auf dieser Webseite angeben.');return url;}
-function newPlayer(trusted=false){if(!ready)throw new Error('Player-Bibliothek fehlt oder wurde noch nicht geladen. Prüfe GitHub Actions.');const p=document.createElement('h5p-player');p.setAttribute('libraries','pack');p.setAttribute('pack-base',new URL('h5p-libraries/',base).href);p.setAttribute('lang','de');p.setAttribute('downgrade-libraries','off');if(trusted){p.setAttribute('trusted','');p.setAttribute('refresh-libraries','off');}p.addEventListener('ready',()=>{if(player===p){$('title').textContent=p.metadata?.title||$('title').textContent;status('Übung bereit.')}});p.addEventListener('error',e=>{if(player===p){const d=e.detail||{};status('H5P konnte nicht vollständig geladen werden: '+(d.message||d.code||'Unbekannter Fehler'),true);}});p.addEventListener('progress',e=>{if(player===p&&p.state!=='ready'){const n=e.detail?.fraction;status('Übung wird geladen'+(typeof n==='number'?' · '+Math.round(n*100)+' %':' …'));}});$('mount').replaceChildren(p);player=p;return p;}
-function relative(url){return url.pathname.slice(base.pathname.length);}
-function shareURL(url){const u=new URL('player.html',base);u.searchParams.set('src',relative(url));return u;}
-async function openURL(value,changeHistory=true){const id=++requestId;try{const url=packageURL(value);let demoFile=null;const name=decodeURIComponent(url.pathname.split('/').pop());$('title').textContent=name;status('Übung wird geladen …');
-// Nur der bekannte Dateiname wird zur Freigabe geprüft. Bei Abweichung bleibt der Player untrusted.
-if(name==='allgemeinwissen-21-demo.h5p'){
- const res=await fetch(url.href,{redirect:'error'});if(!res.ok)throw new Error('Datei nicht erreichbar: HTTP '+res.status);
- const bytes=await res.arrayBuffer();if(await isKnownDemo(bytes))demoFile=new File([bytes],name,{type:'application/zip'});
+const $=id=>document.getElementById(id);
+const base=new URL('./',location.href);
+let currentPlayer=null, localFile=null, runtimePromise, catalogStarted=false, localMode=false;
+let loadId=0;
+function packageURL(value){
+  if(typeof value!=='string'||!value.trim())throw Error('Keine H5P-Datei angegeben.');
+  const url=new URL(value.trim(),base);
+  if(url.origin!==location.origin||!url.pathname.startsWith(base.pathname)||url.search||url.hash||url.username||url.password)throw Error('Nur H5P-Dateien auf dieser Webseite sind erlaubt.');
+  const rel=url.pathname.slice(base.pathname.length);
+  const segments=rel.split('/').map(s=>decodeURIComponent(s));
+  if(!segments.length||segments.some(s=>!s||s==='.'||s==='..'||/[\\/\u0000-\u001f]/.test(s))||!segments.at(-1).toLowerCase().endsWith('.h5p'))throw Error('Ungültiger H5P-Dateipfad.');
+  return {url,segments};
 }
-if(id!==requestId)return;const p=newPlayer(!!demoFile);current=url;$('title').textContent=name;$('path').value=relative(url);$('download').href=url.href;$('download').hidden=false;$('copy').hidden=false;status('Übung wird geladen …');if(changeHistory)history.replaceState(null,'',shareURL(url));if(demoFile){p.file=demoFile;}else{p.src=url.href;}}catch(e){if(id===requestId)status(e.message,true);}}
-$('open').addEventListener('submit',e=>{e.preventDefault();openURL($('path').value)});
-$('file').addEventListener('change',async()=>{const id=++requestId;const f=$('file').files[0];if(!f)return;try{if(!f.name.toLowerCase().endsWith('.h5p'))throw new Error('Bitte eine .h5p-Datei auswählen.');const trusted=f.name==='allgemeinwissen-21-demo.h5p'&&await isKnownDemo(await f.arrayBuffer());if(id!==requestId)return;const p=newPlayer(trusted);current=null;$('title').textContent=f.name;$('copy').hidden=true;$('download').hidden=true;history.replaceState(null,'',new URL('player.html',base));status('Lokale Datei wird geöffnet …');p.file=f;}catch(e){status(e.message,true);}});
-$('copy').addEventListener('click',async()=>{if(!current)return;try{await navigator.clipboard.writeText(shareURL(current).href);$('copy').textContent='Kopiert!';setTimeout(()=>$('copy').textContent='Aufgabenlink kopieren',1800);}catch{status('Link bitte aus der Adresszeile kopieren.');}});
-async function catalog(){try{const res=await fetch(new URL('h5p-katalog.json',base));if(!res.ok)throw Error();const entries=await res.json();for(const entry of entries){try{const url=packageURL(entry.path);const a=document.createElement('a');a.textContent=entry.title||entry.path;a.href=shareURL(url);$('list').append(a);}catch{}}$('empty').textContent=$('list').children.length?'':'Noch keine H5P-Dateien veröffentlicht. Lade eine .h5p-Datei in den Ordner aufgaben/ bei GitHub.';$('empty').hidden=!!$('list').children.length;}catch{$('empty').textContent='Keine Aufgabenliste verfügbar. Eine Datei kann über ihren Pfad geöffnet werden.';}}
-catalog();
-try{if(!window.isSecureContext||!('serviceWorker' in navigator))throw Error('Bitte die Seite über HTTPS in einem aktuellen Browser öffnen.');await import('./h5p-player/h5p-player.js');await customElements.whenDefined('h5p-player');ready=true;const src=new URLSearchParams(location.search).get('src');if(src){$('catalog').hidden=true;openURL(src,false);}else status('Wähle oben eine Aufgabe oder öffne eine H5P-Datei.');}catch(e){status('Player nicht verfügbar: '+e.message,true);}
-</script></body></html>
+function ownPackage(info){return info.segments.length>=3&&info.segments[0]==='aufgaben'&&info.segments[1]==='eigene';}
+function exerciseURL(info){const u=new URL('player.html',base);u.searchParams.set('src',info.url.pathname.slice(base.pathname.length));return u.href;}
+function status(text='',error=false){$('status').textContent=text;$('status').hidden=!text;$('status').classList.toggle('error',error);$('return-link').hidden=!error||localMode;}
+function clearPlayer(){loadId++;currentPlayer=null;$('mount').replaceChildren();$('retry-local').hidden=true;}
+function showCatalog(){clearPlayer();localMode=false;localFile=null;$('file').value='';$('viewer').hidden=true;$('catalog').hidden=false;document.title='Übungen';if(!catalogStarted){catalogStarted=true;loadCatalog();}}
+function showViewer(isLocal){localMode=isLocal;$('catalog').hidden=true;$('viewer').hidden=false;$('local-back').hidden=!isLocal;$('return-link').hidden=true;$('retry-local').hidden=true;window.scrollTo(0,0);status('H5P wird geladen …');}
+async function loadCatalog(){
+  const list=$('list'), msg=$('catalog-message');
+  try{
+    const response=await fetch(new URL('h5p-katalog.json',base),{cache:'no-cache'});
+    if(!response.ok)throw Error(`HTTP ${response.status}`);
+    const data=await response.json();if(!Array.isArray(data))throw Error('Ungültiger Katalog');
+    const seen=new Set();
+    for(const entry of data){try{const info=packageURL(entry.path);if(seen.has(info.url.href))continue;seen.add(info.url.href);const li=document.createElement('li'), a=document.createElement('a'), title=document.createElement('span'), arrow=document.createElement('span');title.textContent=entry.title||info.segments.at(-1);arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');a.href=exerciseURL(info);a.target='_blank';a.rel='noopener';a.append(title,arrow);li.append(a);list.append(li);}catch{}}
+    msg.hidden=!!list.children.length;msg.textContent='Noch keine H5P-Dateien veröffentlicht.';
+  }catch(e){msg.textContent='Aufgabenliste nicht verfügbar. Lokale Dateien können trotzdem geöffnet werden.';}
+}
+function loadRuntime(){
+  if(!runtimePromise){runtimePromise=(async()=>{if(!window.isSecureContext||!('serviceWorker' in navigator))throw Error('Bitte die Seite über HTTPS in einem aktuellen Browser öffnen.');await import('./h5p-player/h5p-player.js');await customElements.whenDefined('h5p-player');})();}
+  return runtimePromise;
+}
+async function play({info=null,file=null,trusted=false}){
+  clearPlayer();const id=loadId;showViewer(!!file);document.title=file?.name||info?.segments.at(-1)||'H5P';
+  try{
+    await loadRuntime();if(id!==loadId)return;
+    const p=document.createElement('h5p-player');currentPlayer=p;
+    p.setAttribute('libraries','pack');p.setAttribute('pack-base',new URL('h5p-libraries/',base).href);
+    p.setAttribute('lang','de');p.setAttribute('downgrade-libraries','off');
+    // Nur eigene, ausdrücklich freigegebene Pakete dürfen ihren JavaScript-Code ausführen.
+    if(trusted){p.setAttribute('trusted','');p.setAttribute('refresh-libraries','off');}
+    p.addEventListener('ready',()=>{if(id!==loadId)return;document.title=p.metadata?.title||document.title;status();});
+    p.addEventListener('progress',e=>{if(id!==loadId||p.state==='ready')return;const f=e.detail?.fraction;status('H5P wird geladen'+(typeof f==='number'?' · '+Math.round(f*100)+' %':' …'));});
+    p.addEventListener('error',e=>{if(id!==loadId)return;const d=e.detail||{};status('H5P konnte nicht vollständig geladen werden: '+(d.message||d.code||'Unbekannter Fehler'),true);if(file&&!trusted)$('retry-local').hidden=false;});
+    $('mount').replaceChildren(p);
+    if(file)p.file=file;else p.src=info.url.href;
+  }catch(e){if(id===loadId)status('Player nicht verfügbar: '+e.message,true);}
+}
+function openLocal(file){if(!file)return;if(!file.name.toLowerCase().endsWith('.h5p')){$('catalog-message').hidden=false;$('catalog-message').textContent='Bitte eine .h5p-Datei auswählen.';return;}localFile=file;history.pushState({local:true},'',new URL('player.html?lokal=1',base));play({file});}
+$('drop').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',()=>openLocal($('file').files[0]));
+let dragCount=0;
+window.addEventListener('dragenter',e=>{if(!e.dataTransfer?.types.includes('Files')||$('catalog').hidden)return;e.preventDefault();dragCount++;document.body.classList.add('dragging');});
+window.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();e.dataTransfer.dropEffect=$('catalog').hidden?'none':'copy';}});
+window.addEventListener('dragleave',()=>{if(--dragCount<=0){dragCount=0;document.body.classList.remove('dragging');}});
+window.addEventListener('drop',e=>{e.preventDefault();dragCount=0;document.body.classList.remove('dragging');if(!$('catalog').hidden)openLocal(e.dataTransfer?.files[0]);});
+$('local-back').addEventListener('click',()=>{history.replaceState(null,'',new URL('player.html',base));showCatalog();});
+$('retry-local').addEventListener('click',()=>{if(localFile&&confirm('Nur fortfahren, wenn du diese H5P-Datei selbst erstellt hast und ihren enthaltenen Programmcode kennst bzw. ihm vertraust. Die Datei kann JavaScript auf dieser Webseite ausführen. Fortfahren?'))play({file:localFile,trusted:true});});
+function route(){const q=new URLSearchParams(location.search);const src=q.get('src');if(src){try{const info=packageURL(src);play({info,trusted:ownPackage(info)});}catch(e){showViewer(false);status(e.message,true);}}else if(q.has('lokal')&&localFile){play({file:localFile});}else{if(q.has('lokal'))history.replaceState(null,'',new URL('player.html',base));showCatalog();}}
+window.addEventListener('popstate',route);route();
+</script>
+</body>
+</html>
