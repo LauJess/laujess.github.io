@@ -1,0 +1,11 @@
+*{box-sizing:border-box}body{margin:0;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:#f4f7fc;color:#182d42;font:16px/1.5 system-ui,sans-serif}
+header,footer{padding:12px;min-height:64px;text-align:right;font-size:14px}footer{text-align:center;padding-top:26px}a{color:#516173}header a,.light{display:inline-block;border:1px solid #dfe5ee;border-radius:12px;padding:10px 15px;text-decoration:none;background:transparent;color:#425468}
+main{width:min(90%,400px);margin:auto}.wide{width:min(92%,780px)}.logo{display:flex;align-items:center;justify-content:center;color:#142a40;text-decoration:none;font-size:34px;font-weight:800;letter-spacing:-1.6px;margin-bottom:32px}.logo span{color:#255bc5}.logo svg{margin-right:13px}
+.card{background:white;border:1px solid #dfe5ec;border-radius:20px;box-shadow:0 12px 40px #1c3e6e0d;padding:23px;overflow-wrap:anywhere}.card+.card{margin-top:20px}
+h1,h2{font-size:27px;line-height:1.3;text-align:center;margin:0 0 18px}.wide :is(h1,h2){text-align:left;font-size:23px}
+label{display:block;color:#546476;font-size:15px;font-weight:650}input:not([type=hidden],[type=checkbox]),button{display:block;width:100%;border:1px solid #aeb9c4;border-radius:14px;background:white;padding:13px;font:inherit;color:#162a40;margin:13px 0}
+#code{height:68px;font-size:25px;letter-spacing:.18em;text-indent:.18em;font-weight:700;text-align:center}
+button{cursor:pointer;background:#245ac6;color:white;font-size:17px;font-weight:700;border:0;min-height:54px;margin:14px 0 0}button:hover{filter:brightness(.91)}:focus-visible{outline:3px solid #3072df;outline-offset:3px}[role=alert]{color:#a22525}
+.row,article{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row{align-items:flex-end;margin-top:12px}.row button,header button{width:auto;margin:0;min-height:48px;font-size:15px}.row input[type=number]{width:94px;margin:4px 0 0}.task,article{padding:18px 0;border-top:1px solid #e1e7ef}strong{display:block;font-size:32px;letter-spacing:.12em;color:#245ac6}article div{max-width:100%}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+@media(min-width:600px){main:not(.wide){width:390px}.card{padding:30px}}
+dialog{width:min(90%,460px);border:0;border-radius:20px;padding:24px;color:#182d42}dialog::backdrop{background:#10254266}

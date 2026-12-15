@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAJedu · Aufgabe</title>
+<style>body{margin:0 auto;max-width:1180px;font:16px system-ui;color:#162c40}header{padding:14px}a{color:#245ac6;text-decoration:none;font-weight:bold}p{padding:1em}</style></head>
+<body><header><a href="./">‹ LAJedu</a></header><p role="status">Aufgabe wird geladen …</p>
+<div id="mount"></div>
+<script type="module">
+const params=new URLSearchParams(location.search), code=params.get('code'), msg=document.querySelector('[role=status]')
+async function run(){
+ if(!code&&!params.get('src')){location.replace('./');return}
+ if(!window.isSecureContext||!('serviceWorker' in navigator))throw Error('Bitte öffne LAJedu über HTTPS in einem aktuellen Browser.')
+ const entries=await (await fetch('quizcodes.json',{cache:'no-cache'})).json()
+ const path=code?(/^\d{6}$/.test(code)&&entries[code]):params.get('src')
+ if(!path||!/^aufgaben\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_. -]+\.h5p$/i.test(decodeURIComponent(path)))throw Error('Diese Aufgabe ist nicht verfügbar. Bitte prüfe deinen Lerncode.')
+ await import('./h5p-player/h5p-player.js')
+ const p=document.createElement('h5p-player')
+ p.lang='de'
+ p.setAttribute('libraries','pack')
+ p.setAttribute('pack-base',new URL('./h5p-libraries/',location.href).href)
+ p.setAttribute('downgrade-libraries','off')
+ // Nur die zwei festgelegten Pakete dürfen eigenen Code ausführen.
+ if(['aufgaben/LAJedu-Entdeckerquiz.h5p','aufgaben/weltall-test-player.h5p'].includes(path)){
+  p.setAttribute('trusted','')
+  p.setAttribute('refresh-libraries','off')
+ }
+ p.addEventListener('ready',()=>{msg.hidden=true;document.title=p.metadata?.title||document.title})
+ p.addEventListener('error',e=>{msg.hidden=false;msg.textContent='Die Aufgabe konnte nicht geladen werden. '+(e.detail?.message||'Bitte informiere deine Lehrkraft.')})
+ document.querySelector('#mount').append(p)
+ p.src=new URL(path,location.href).href
+}
+run().catch(e=>{msg.textContent='Fehler beim Öffnen. '+e.message})
+</script></body></html>
