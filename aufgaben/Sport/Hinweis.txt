@@ -1,0 +1,1 @@
+Hier eigene H5P-Dateien für Sport ablegen. Erster Code 3001. Zuordnung im Hauptverzeichnis in quizcodes.json ergänzen. Diese Datei hält den Ordner bei GitHub sichtbar.
