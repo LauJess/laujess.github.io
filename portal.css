@@ -1,11 +1,11 @@
 *{box-sizing:border-box}
-:root{--ink:#112d4f;--blue:#176FC5;--muted:#4b6582;font:16px/1.5 Manrope,system-ui,sans-serif;color:var(--ink);background:#eff7fd}
+:root{--ink:#112d4f;--blue:#1c50c9;--muted:#4b6582;font:16px/1.5 Manrope,system-ui,sans-serif;color:var(--ink);background:#eff7fd}
 body{margin:0 auto}
 .home{display:grid;grid-template-rows:auto 1fr auto;min-height:100vh;min-height:100svh;isolation:isolate;position:relative;overflow-x:clip}
 .home:before,.lesson:before{content:"";position:absolute;inset:0;z-index:-2;background:var(--sky) center bottom / 100% 100% no-repeat}
 .home:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 35%,#ffffff66,transparent 58%);pointer-events:none}
 a{color:inherit}button,input{font:inherit}
-.logo{filter:url("#lajedu-blue");display:block;background:var(--word) center / contain no-repeat;aspect-ratio:3;width:100%}
+.logo{display:block;background:var(--word) center / contain no-repeat;aspect-ratio:3;width:100%}
 .home header{display:flex;justify-content:flex-end;padding:clamp(16px,2.4vw,36px);padding-bottom:0}
 .admin,.info,.back{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;color:#28486b;text-decoration:none;min-height:42px}
 .admin,.back{border-radius:100px;border:1px solid #fff9;background:#ffffff75;padding:0 17px}
@@ -22,12 +22,12 @@ h1,h2{margin:0;font-size:clamp(26px,4vw,32px);line-height:1.24;letter-spacing:-1
 .digits span{display:grid;place-items:center;min-width:0;height:clamp(53px,12vw,68px);border:1.5px solid #c9d7e8;border-radius:13px;font-size:30px;font-weight:700;background:#f7faff;line-height:1;transition:box-shadow .15s,border-color .15s}
 .digits span:empty:after{content:'';border-radius:100%;width:7px;height:7px;background:#91a9c5}
 #code{position:absolute;inset:0;border:0;width:100%;height:100%;outline:0;cursor:text;opacity:0;font-size:23px}
-.entry:focus-within .active{border-color:var(--blue);box-shadow:0 0 0 3px #176FC526;background:#fff}
-.digits span:not(:empty){border-color:#5895CE}
+.entry:focus-within .active{border-color:var(--blue);box-shadow:0 0 0 3px #255fe022;background:#fff}
+.digits span:not(:empty){border-color:#729be4}
 .card .invalid span{border-color:#c55046}
-button{color:white;background:var(--blue);display:flex;align-items:center;justify-content:center;gap:13px;border:0;border-radius:15px;min-height:58px;margin-top:24px;width:100%;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 5px 12px #164dcc26}
+button{color:white;background:linear-gradient(110deg,#235dea,#1d4bc4);display:flex;align-items:center;justify-content:center;gap:13px;border:0;border-radius:15px;min-height:58px;margin-top:24px;width:100%;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 5px 12px #164dcc26}
 button:hover,.lesson footer a:hover{filter:brightness(.93)}button:active{transform:translateY(1px)}
-a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+a:focus-visible,button:focus-visible{outline:3px solid #1745bc;outline-offset:4px}
 .home footer{text-align:center;padding:0 0 max(18px,env(safe-area-inset-bottom))}
 .info{padding:0 15px;border-radius:25px;background:#ffffffe8;font-size:13px;min-height:36px}
 .info:hover{text-decoration:underline}
@@ -51,7 +51,7 @@ h5p-player{display:block;width:100%;min-width:0}
 .home:before,.lesson:before{--horizon:48%;background-image:linear-gradient(to bottom,#c0e4ff 0%,#c9e8ff calc(100% - var(--horizon)),transparent calc(113% - var(--horizon))),var(--sky);background-size:100% 100%,100% var(--horizon)}
 }
 @media(max-width:600px) and (max-aspect-ratio:1/1){.home:before,.lesson:before{--horizon:43%}}
-.route{right:94%;top:44%}.home button{background:var(--blue)}
+.route{right:94%;top:44%}.home button{background:linear-gradient(110deg,#0976de,#1459ca)}
 
 /* Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
 
