@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>lajedu · Aufgabe</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230c80ed' d='M1 14 31 3 18 26 12 21 5 27 7 18Z'/%3E%3Cpath fill='%23062640' d='M7 18 31 3 12 20 13.5 21 5 27Z'/%3E%3C/svg%3E"><link rel="stylesheet" href="portal.css?v=lajedu-blau3"></head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230c80ed' d='M1 14 31 3 18 26 12 21 5 27 7 18Z'/%3E%3Cpath fill='%23062640' d='M7 18 31 3 12 20 13.5 21 5 27Z'/%3E%3C/svg%3E"><link rel="stylesheet" href="portal.css?v=vier1"></head>
 <body class="lesson"><header><a class="back" aria-label="Zur Codeeingabe" href="./"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7 7-7-7 7-7"/></svg><span>Lerncode</span></a><a href="./" class="logo" aria-label="lajedu – Startseite"></a></header><p role="status">Aufgabe wird geladen …</p>
 <div id="mount"></div><footer hidden><a href="./">Beenden</a></footer>
 <script type="module">
@@ -82,11 +82,21 @@ function lernweg(p){
 }
 
 async function run(){
+ // Bereits gedruckte Klima-QRs auf die neuen vierstelligen Links umleiten.
+ if(/^0000(0[1-9]|1[01])$/.test(code)){
+  location.replace('player.html?code='+String(1000+Number(code)))
+  return
+ }
  if(!code&&!params.get('src')){location.replace('./');return}
  if(!window.isSecureContext||!('serviceWorker' in navigator))throw Error('Bitte öffne LAJedu über HTTPS in einem aktuellen Browser.')
  const entries=await (await fetch('quizcodes.json',{cache:'no-cache'})).json()
- const path=code?(/^\d{6}$/.test(code)&&entries[code]):params.get('src')
+ let path=code?(/^[0-3]\d{3}$/.test(code)&&entries[code]):params.get('src')
  if(!path||!/^aufgaben\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_. -]+\.h5p$/i.test(decodeURIComponent(path)))throw Error('Diese Aufgabe ist nicht verfügbar. Bitte prüfe deinen Lerncode.')
+ const direct=decodeURIComponent(path)
+ if(!code&&!direct.slice('aufgaben/'.length).includes('/')){
+  const found=Object.values(entries).find(v=>v.endsWith('/'+direct.slice('aufgaben/'.length)))
+  if(found)path=found
+ }
  await import('./h5p-player/h5p-player.js')
  const p=document.createElement('h5p-player')
  p.lang='de'
@@ -94,16 +104,16 @@ async function run(){
  p.setAttribute('pack-base',new URL('./h5p-libraries/',location.href).href)
  p.setAttribute('downgrade-libraries','off')
  // Nur die festgelegten Pakete dürfen eigenen Code ausführen.
- if(['aufgaben/klima-000001.h5p','aufgaben/klima-000002.h5p','aufgaben/klima-000003.h5p','aufgaben/klima-000004.h5p','aufgaben/klima-000005.h5p','aufgaben/klima-000006.h5p','aufgaben/klima-000007.h5p','aufgaben/klima-000008.h5p','aufgaben/klima-000009.h5p','aufgaben/klima-000010.h5p','aufgaben/klima-000011.h5p','aufgaben/LAJedu-Entdeckerquiz.h5p','aufgaben/weltall-test-player.h5p'].includes(path)){
+ if(['aufgaben/Geografie/klima-000001.h5p','aufgaben/Geografie/klima-000002.h5p','aufgaben/Geografie/klima-000003.h5p','aufgaben/Geografie/klima-000004.h5p','aufgaben/Geografie/klima-000005.h5p','aufgaben/Geografie/klima-000006.h5p','aufgaben/Geografie/klima-000007.h5p','aufgaben/Geografie/klima-000008.h5p','aufgaben/Geografie/klima-000009.h5p','aufgaben/Geografie/klima-000010.h5p','aufgaben/Geografie/klima-000011.h5p','aufgaben/LAJedu-Entdeckerquiz.h5p','aufgaben/weltall-test-player.h5p'].includes(path)){
   p.setAttribute('trusted','')
   p.setAttribute('refresh-libraries','off')
  }
  p.addEventListener('ready',()=>{
   msg.hidden=true;document.title=p.metadata?.title||document.title
-  if(/^aufgaben\/klima-0000(03|09|10)\.h5p$/.test(decodeURIComponent(path))){
+  if(/^aufgaben\/Geografie\/klima-0000(03|09|10)\.h5p$/.test(decodeURIComponent(path))){
    try{bildaufgabe(p)}catch(e){msg.textContent='Abschluss nicht verfügbar. Über lajedu kommst du zurück.';msg.hidden=false}
   }
-  if(/^aufgaben\/klima-0000(01|02|04|05|06|07|08|11)\.h5p$/.test(decodeURIComponent(path))){
+  if(/^aufgaben\/Geografie\/klima-0000(01|02|04|05|06|07|08|11)\.h5p$/.test(decodeURIComponent(path))){
    try{lernweg(p)}catch(e){p.hidden=true;msg.textContent='Das Fragenset konnte nicht vorbereitet werden. Bitte lade die Seite neu.';msg.hidden=false}
   }
  })
